@@ -229,7 +229,7 @@ function findTeamsMessageContainer(startEl) {
   return null;
 }
 
-// Teamsメッセージ全体を抽出（シンプル版）
+// Teamsメッセージ全体を抽出（画像重複バグ修正版）
 function extractFullTeamsMessage(messageEl) {
   try {
     const lines = [];
@@ -271,20 +271,33 @@ function extractFullTeamsMessage(messageEl) {
       }
     }
     
-    // 画像の処理（元の画像要素から属性をコピー）
+    // 🔧 修正: 画像の処理（src属性は上書きしない）
     const images = tempDiv.querySelectorAll('img');
     images.forEach(img => {
+      // 1. まず、クローン側の画像のsrcを絶対URLに変換（既存のsrcを保持）
+      if (img.src && !img.src.startsWith('http') && !img.src.startsWith('data:')) {
+        try {
+          img.src = new URL(img.src, window.location.href).href;
+        } catch (e) {
+          console.warn("[copit] Failed to convert image URL to absolute:", e);
+        }
+      }
+
+      // 2. 元の画像要素を探す（既存ロジックを維持）
       const originalImg = findOriginalImage(messageEl, img);
+      
       if (originalImg) {
-        // 全ての属性をコピー
-        Array.from(originalImg.attributes).forEach(attr => {
-          if (attr.name !== 'style') {
-            img.setAttribute(attr.name, attr.value);
+        // 3. 🚨 重要: src属性以外の必要な属性のみをコピー
+        const safeAttributesToCopy = ['alt', 'title', 'width', 'height', 'loading', 'decoding'];
+        safeAttributesToCopy.forEach(attrName => {
+          const value = originalImg.getAttribute(attrName);
+          if (value !== null && value !== undefined) {
+            img.setAttribute(attrName, value);
           }
         });
       }
-      
-      // スタイルを調整
+
+      // 4. スタイル調整（常に適用）
       img.style.maxWidth = "100%";
       img.style.height = "auto";
       img.style.display = "block";
@@ -398,7 +411,7 @@ function removeUnwantedElements(container) {
   });
 }
 
-// 元の画像要素を探す
+// 元の画像要素を探す（既存ロジックを維持）
 function findOriginalImage(container, clonedImg) {
   // src, alt, classなどの属性で元の画像を特定
   const possibleSelectors = [];
