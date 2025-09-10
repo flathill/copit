@@ -135,33 +135,6 @@ Teams以外のサイトでは「コピっと」と表示され、基本的な書
 2. 既存フォルダ内のファイルを上書き  
 3. `edge://extensions` で copit の「再読み込み」ボタンをクリック
 
-## ⚙️ 技術的な注意事項
-
-### manifest.json の推奨設定
-```json
-{
-  "manifest_version": 3,
-  "name": "copit",
-  "version": "1.2",
-  "description": "Microsoft Teamsのメッセージを書式付きでコピー",
-  "permissions": ["clipboardWrite"],
-  "host_permissions": [
-    "https://teams.microsoft.com/*",
-    "https://*.teams.microsoft.com/*"
-  ],
-  "content_scripts": [
-    {
-      "matches": [
-        "https://teams.microsoft.com/*", 
-        "https://*.teams.microsoft.com/*"
-      ],
-      "js": ["contents.js"],
-      "all_frames": true
-    }
-  ]
-}
-```
-
 ### DOM構造の変更について
 Microsoft TeamsのUI/DOM構造は定期的に更新されます。機能が正常に動作しない場合は、以下の調整が必要になることがあります：
 - メッセージコンテナ検出ロジック
