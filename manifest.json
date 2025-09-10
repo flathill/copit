@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "copit",
+  "version": "1.2",
+  "description": "Microsoft Teamsのメッセージを書式付きでコピー",
+  "author": "hs",
+  "permissions": ["clipboardWrite"],
+  "host_permissions": [
+    "https://teams.microsoft.com/*",
+    "https://*.teams.microsoft.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": ["contents.js"],
+      "all_frames": true
+    }
+  ]
+}
